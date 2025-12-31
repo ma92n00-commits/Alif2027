@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html dir="rtl">
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مدرسة ألف التعليمية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      /* إعدادات عامة */
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'Cairo', sans-serif;
+        background-color: #ddac80; /* لون الخلفية البرتقالي الهادئ */
+        margin: 0;
+        padding: 15px;
+        text-align: center;
+        color: #333;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 600px;
+        margin: 20px auto;
+        background: white;
+        padding: 30px 20px;
+        border-radius: 15px;
+        /* ظل خفيف بلون الزيتي */
+        box-shadow: 0 10px 25px rgba(54, 93, 50, 0.2); 
+        width: 100%;
+        border-top: 10px solid #365d32; /* شريط علوي بلون الزيتي */
+      }
+      
+      /* العناوين */
+      h1 { 
+        color: #365d32; /* الزيتي الغامق */
+        margin-bottom: 5px; 
+        font-size: 26px; 
+        margin-top: 0;
+        font-weight: 700;
+      }
+      .subtitle {
+        color: #8a6d3b; /* مشتق من الذهبي ليكون مقروءاً */
+        font-size: 16px;
+        margin-top: 0;
+        margin-bottom: 30px;
+        font-weight: normal;
+      }
+
+      /* مربع البحث */
+      .search-box { 
+        margin-bottom: 25px; 
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      input[type="text"] {
+        padding: 14px; 
+        width: 100%;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px; 
+        font-family: 'Cairo', sans-serif; 
+        font-size: 16px;
+        outline: none;
+        background-color: #fafafa;
+        color: #333;
+        transition: 0.3s;
+      }
+      
+      /* عند الضغط على مربع الكتابة يصبح الإطار ذهبي */
+      input[type="text"]:focus { 
+        border-color: #d8b473; 
+        background-color: #fff;
+        box-shadow: 0 0 5px rgba(216, 180, 115, 0.5);
+      }
+      
+      button {
+        padding: 14px; 
+        width: 100%; 
+        background-color: #365d32; /* الزيتي للزر */
+        color: white;
+        border: none; 
+        border-radius: 8px; 
+        font-family: 'Cairo', sans-serif;
+        font-size: 18px; 
+        cursor: pointer; 
+        transition: 0.3s;
+        font-weight: bold;
+      }
+      
+      /* عند مرور الماوس على الزر يصبح ذهبي */
+      button:hover { 
+        background-color: #d8b473; 
+        color: #fff;
+      }
+      button:active { transform: scale(0.98); }
+
+      /* جدول النتائج */
+      #result { margin-top: 20px; text-align: right; }
+      
+      .result-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; border-radius: 8px; overflow: hidden; border: 1px solid #d8b473; }
+      
+      .result-table th, .result-table td {
+        padding: 12px 10px;
+        text-align: center;
+        font-size: 15px;
+        border-bottom: 1px solid #eee;
+      }
+      
+      /* رأس الجدول باللون الزيتي */
+      .result-table th { 
+        background-color: #365d32; 
+        color: white; 
+        font-weight: bold; 
+        width: 40%;
+        border-right: 1px solid #4a7545; /* خط فاصل خفيف */
+      }
+      .result-table th:last-child { border-right: none; }
+      
+      /* الخطوط العمودية */
+      .result-table td {
+        border-right: 1px solid #eee;
+        color: #333;
+      }
+      .result-table tr:last-child td { border-bottom: none; }
+
+      /* رسائل الخطأ والتحميل */
+      .error { 
+        color: #a94442; 
+        font-weight: bold; 
+        padding: 15px; 
+        background: #f2dede; 
+        border: 1px solid #ebccd1;
+        border-radius: 8px; 
+        text-align: center; 
+        font-size: 14px;
+      }
+      .loading { color: #365d32; display: none; margin-top: 15px; font-weight: bold;}
+
+      /* تحسينات للشاشات الكبيرة */
+      @media (min-width: 600px) {
+        body { padding: 40px; }
+        .search-box { 
+          flex-direction: row; 
+          justify-content: center;
+        }
+        input[type="text"] { width: 70%; }
+        button { width: 28%; font-size: 16px; }
+        h1 { font-size: 32px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="container">
+      <h1>مدرسة ألف التعليمية</h1>
+      <h2 class="subtitle">نتائج طلاب المرحلة الإعدادية</h2>
+      
+      <div class="search-box">
+        <input type="text" id="studentCode" placeholder="أدخل كود الطالب" inputmode="numeric">
+        <button onclick="searchStudent()">عرض النتيجة</button>
+      </div>
+
+      <div id="loader" class="loading">جاري البحث...</div>
+      <div id="result"></div>
+    </div>
+
+    <script>
+      function searchStudent() {
+        var code = document.getElementById('studentCode').value;
+        if (!code) { alert("الرجاء إدخال كود الطالب"); return; }
+        
+        document.getElementById('studentCode').blur();
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('result').innerHTML = '';
+        
+        google.script.run
+          .withSuccessHandler(showResult)
+          .withFailureHandler(showError)
+          .getStudentResult(code);
+      }
+
+      function showResult(response) {
+        document.getElementById('loader').style.display = 'none';
+        var resultDiv = document.getElementById('result');
+
+        if (response.status === 'success') {
+          var data = response.data;
+          
+          var name = data['اسم الطالب/ة'] || data['اسم الطالب'] || 'غير متوفر';
+          var grade = data['الصف'] || '';
+
+          // اسم الطالب باللون الزيتي
+          var html = '<div style="text-align:center; margin-bottom:20px; padding-bottom:15px; border-bottom:2px dashed #d8b473;">';
+          html += '<h2 style="color:#365d32; margin:0; font-size: 24px;">' + name + '</h2>';
+          html += '<p style="color:#8a6d3b; font-size:16px; margin:5px 0;">' + grade + '</p>';
+          html += '</div>';
+          
+          html += '<table class="result-table">';
+          
+          var excluded = ['اسم الطالب/ة', 'اسم الطالب', 'الصف', 'كود الطالب', ''];
+
+          for (var key in data) {
+            if (excluded.indexOf(key) === -1) {
+               html += '<tr>';
+               html += '<th>' + key + '</th>';
+               html += '<td>' + data[key] + '</td>';
+               html += '</tr>';
+            }
+          }
+          html += '</table>';
+          
+          html += '<div style="text-align:center; margin-top:20px; color:#365d32; font-weight:bold;">تمنياتنا بالتوفيق والنجاح</div>';
+          
+          resultDiv.innerHTML = html;
+          
+        } else {
+          resultDiv.innerHTML = '<div class="error">' + response.message + '</div>';
+        }
+      }
+
+      function showError(error) {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('result').innerHTML = '<div class="error">حدث خطأ في الاتصال، حاول مرة أخرى</div>';
+      }
+    </script>
+  </body>
+</html>
